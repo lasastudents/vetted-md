@@ -47,7 +47,7 @@ async function seedSanity() {
 
   // People: authors + team, de-duplicated by name
   const people = new Map<string, Record<string, unknown>>();
-  const personId = (name: string) => `person.${slugify(name)}`;
+  const personId = (name: string) => `person-${slugify(name)}`;
   seed.team.forEach((m, i) =>
     people.set(m.name, {
       _id: personId(m.name),
@@ -68,7 +68,7 @@ async function seedSanity() {
 
   for (const b of seed.badges) {
     docs.push({
-      _id: `badge.${b.slug}`,
+      _id: `badge-${b.slug}`,
       _type: "badge",
       name: b.name,
       slug: { _type: "slug", current: b.slug },
@@ -86,19 +86,19 @@ async function seedSanity() {
   }
 
   for (const c of seed.categories) {
-    docs.push({ _id: `category.${c.slug}`, _type: "category", title: c.title, slug: { _type: "slug", current: c.slug }, description: c.description });
+    docs.push({ _id: `category-${c.slug}`, _type: "category", title: c.title, slug: { _type: "slug", current: c.slug }, description: c.description });
   }
 
   for (const p of seed.posts) {
     docs.push({
-      _id: `post.${p.slug}`,
+      _id: `post-${p.slug}`,
       _type: "post",
       title: p.title,
       slug: { _type: "slug", current: p.slug },
       excerpt: p.excerpt,
       publishedAt: p.publishedAt,
       readingMinutes: p.readingMinutes,
-      category: { _type: "reference", _ref: `category.${p.category.slug}` },
+      category: { _type: "reference", _ref: `category-${p.category.slug}` },
       author: { _type: "reference", _ref: personId(p.author.name) },
       body: p.body.map((block) => ({
         _key: key(),
@@ -111,7 +111,7 @@ async function seedSanity() {
 
   for (const r of seed.reviews) {
     docs.push({
-      _id: `review.${r.slug}`,
+      _id: `review-${r.slug}`,
       _type: "productReview",
       productName: r.productName,
       slug: { _type: "slug", current: r.slug },
@@ -122,7 +122,7 @@ async function seedSanity() {
       verdictSummary: r.verdictSummary,
       reviewedAt: r.reviewedAt,
       reviewer: { _type: "reference", _ref: personId(r.reviewer.name) },
-      badges: r.badges.map((s) => ref(`badge.${s}`)),
+      badges: r.badges.map((s) => ref(`badge-${s}`)),
       keyFindings: r.keyFindings,
       ingredients: withKeys(r.ingredients.map((i) => ({ _type: "ingredient", ...i, citations: withKeys(i.citations.map((c) => ({ _type: "citation", ...c }))) }))),
       claims: withKeys(r.claims.map((c) => ({ _type: "claimRating", ...c }))),
@@ -133,10 +133,16 @@ async function seedSanity() {
   }
 
   for (const [k, copy] of Object.entries(seed.pageCopy)) {
-    docs.push({ _id: `pageCopy.${k}`, _type: "pageCopy", key: k, ...copy });
+    docs.push({ _id: `pageCopy-${k}`, _type: "pageCopy", key: k, ...copy });
   }
 
+  // Remove documents from earlier runs that used dotted IDs (dotted IDs are private in Sanity).
+  const legacy: string[] = await client.fetch(
+    `*[_id in path("person.*") || _id in path("badge.*") || _id in path("category.*") || _id in path("post.*") || _id in path("review.*") || _id in path("pageCopy.*")]._id`,
+  );
+
   const tx = client.transaction();
+  legacy.forEach((id) => tx.delete(id));
   docs.forEach((d) => tx.createOrReplace(d as { _id: string; _type: string }));
   await tx.commit();
   const counts = docs.reduce<Record<string, number>>((acc, d) => ((acc[d._type as string] = (acc[d._type as string] ?? 0) + 1), acc), {});
