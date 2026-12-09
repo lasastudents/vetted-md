@@ -1,26 +1,114 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+  Design tokens. Palette: deep ink for authority, a clinical green for
+  "verified", warm paper backgrounds so it reads human rather than sterile,
+  and a brass accent reserved for badges.
+*/
+@theme {
+  --color-ink: #0f1d2b;
+  --color-ink-soft: #3b4a5a;
+  --color-muted: #66727f;
+  --color-line: #e4e1da;
+  --color-paper: #faf8f4;
+  --color-cream: #f3efe6;
+  --color-verify: #0d7a5f;
+  --color-verify-dark: #085c47;
+  --color-verify-tint: #e3f2ec;
+  --color-brass: #b08a3e;
+  --color-brass-tint: #f6eedb;
+  --color-alert: #b4432f;
+  --color-alert-tint: #f8e7e2;
+  --color-amber: #a86b12;
+  --color-amber-tint: #fbefd9;
+
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-serif), ui-serif, Georgia, serif;
+
+  --radius-card: 1.25rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-white text-ink font-sans antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight text-ink;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    @apply bg-verify-tint text-ink;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-verify;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-verify;
+  }
+  .h-display {
+    @apply text-4xl leading-[1.05] sm:text-5xl lg:text-[4.25rem];
+  }
+  .h-section {
+    @apply text-3xl leading-tight sm:text-4xl lg:text-[2.75rem];
+  }
+  .lead {
+    @apply text-lg leading-relaxed text-ink-soft sm:text-xl;
+  }
+  .card {
+    @apply rounded-[var(--radius-card)] border border-line bg-white;
+  }
+  .prose-body {
+    @apply text-[1.0625rem] leading-[1.75] text-ink-soft;
+  }
+  .prose-body h2 {
+    @apply mt-12 mb-4 text-2xl sm:text-3xl;
+  }
+  .prose-body h3 {
+    @apply mt-8 mb-3 text-xl;
+  }
+  .prose-body p {
+    @apply my-5;
+  }
+  .prose-body ul {
+    @apply my-5 list-disc space-y-2 pl-6;
+  }
+  .prose-body ol {
+    @apply my-5 list-decimal space-y-2 pl-6;
+  }
+  .prose-body a {
+    @apply text-verify underline underline-offset-4 hover:text-verify-dark;
+  }
+  .prose-body blockquote {
+    @apply my-8 border-l-2 border-verify pl-5 font-display text-xl text-ink;
+  }
+  .prose-body strong {
+    @apply font-semibold text-ink;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
