@@ -12,6 +12,7 @@ const inputCls =
 function Field({
   label,
   name,
+  id,
   error,
   required,
   children,
@@ -19,6 +20,8 @@ function Field({
 }: {
   label: string;
   name: string;
+  /** Input id when it differs from name (e.g. two forms on one page). */
+  id?: string;
   error?: string;
   required?: boolean;
   children: ReactNode;
@@ -26,7 +29,7 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={name} className="text-sm font-semibold text-ink">
+      <label htmlFor={id ?? name} className="text-sm font-semibold text-ink">
         {label}
         {required ? <span className="text-verify"> *</span> : <span className="font-normal text-muted"> (optional)</span>}
       </label>
@@ -160,10 +163,10 @@ export function BrandInquiryForm() {
       <Honeypot />
       <ErrorBanner state={state} />
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Your name" name="name" required error={e.name}>
+        <Field label="Your name" name="name" id="b-name" required error={e.name}>
           <input id="b-name" name="name" autoComplete="name" required className={inputCls} {...a(state, "name")} />
         </Field>
-        <Field label="Work email" name="email" required error={e.email}>
+        <Field label="Work email" name="email" id="b-email" required error={e.email}>
           <input id="b-email" name="email" type="email" autoComplete="email" required className={inputCls} {...a(state, "email")} />
         </Field>
         <Field label="Company" name="company" required error={e.company}>
@@ -197,7 +200,7 @@ export function BrandInquiryForm() {
           ))}
         </div>
       </fieldset>
-      <Field label="What would you like to discuss?" name="message" error={e.message}>
+      <Field label="What would you like to discuss?" name="message" id="b-message" error={e.message}>
         <textarea id="b-message" name="message" rows={4} className={inputCls} />
       </Field>
       <Submit pending={pending}>Send inquiry</Submit>
